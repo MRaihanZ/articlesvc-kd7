@@ -23,13 +23,7 @@ func (h *ArticleHandler) GetArticles(c *gin.Context) {
 	searchQuery := c.Query("query")
 	authorQuery := c.Query("author")
 
-	var articles []models.Article
-	var err error
-	if searchQuery == "" || authorQuery == "" {
-		articles, err = h.service.GetAllArticles(c.Request.Context())
-	} else {
-		articles, err = h.service.GetArticlesByQueryParams(c.Request.Context(), searchQuery, authorQuery)
-	}
+	articles, err := h.service.GetAllArticles(c.Request.Context(), searchQuery, authorQuery)
 
 	if err != nil {
 		msg := "Failed to retrieve articles"

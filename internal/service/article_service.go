@@ -17,10 +17,10 @@ func NewArticleService(repository *repository.ArticleRepository) *ArticleService
 	}
 }
 
-func (s *ArticleService) GetAllArticles(ctx context.Context) ([]models.Article, error) {
-	return s.repository.GetAllLatestArticles(ctx)
-}
-
-func (s *ArticleService) GetArticlesByQueryParams(ctx context.Context, query string, author string) ([]models.Article, error) {
-	return s.repository.GetFilteredArticles(ctx)
+func (s *ArticleService) GetAllArticles(ctx context.Context, query string, author string) ([]models.Article, error) {
+	if query == "" || author == "" {
+		return s.repository.GetAllLatestArticles(ctx)
+	} else {
+		return s.repository.GetFilteredArticles(ctx)
+	}
 }
