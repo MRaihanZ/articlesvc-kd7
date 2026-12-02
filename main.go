@@ -6,6 +6,7 @@ import (
 	"articlesvc-kd7/internal/handler"
 	"articlesvc-kd7/internal/repository"
 	"articlesvc-kd7/internal/service"
+	"articlesvc-kd7/routes"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -36,6 +37,9 @@ func main() {
 
 	// Initialize Gin.
 	router := gin.Default()
+
+	// Register routes.
+	routes.RegisterRoutes(router, articleHandler)
 
 	// Start application.
 	log.Printf("%s is running on port %s", cfg.AppName, cfg.AppPort)
