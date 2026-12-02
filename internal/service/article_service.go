@@ -17,6 +17,10 @@ func NewArticleService(repository *repository.ArticleRepository) *ArticleService
 	}
 }
 
+func (s *ArticleService) CreateArticle(ctx context.Context, article *models.ArticleRequest) (*string, error) {
+	return s.repository.CreateArticle(ctx, article)
+}
+
 func (s *ArticleService) GetAllArticles(ctx context.Context, query string, author string) ([]models.Article, error) {
 	if query == "" && author == "" {
 		return s.repository.GetAllLatestArticles(ctx)

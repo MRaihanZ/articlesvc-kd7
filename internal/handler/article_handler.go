@@ -1,8 +1,10 @@
 package handler
 
 import (
+	"articlesvc-kd7/internal/errs"
 	"articlesvc-kd7/internal/models"
 	"articlesvc-kd7/internal/service"
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -56,4 +58,52 @@ func (h *ArticleHandler) GetArticles(c *gin.Context) {
 		Data:   articles,
 	}
 	c.JSON(http.StatusOK, res)
+}
+
+func (h *ArticleHandler) CreateArticle(c *gin.Context) {
+	var articleReq models.ArticleRequest
+
+	// Bind and validate JSON request.
+	if err := c.ShouldBindJSON(&articleReq); err != nil {
+		msg := "Invalid request payload"
+		res := models.Response[error]{
+			Code:   http.StatusBadRequest,
+			Status: "error",
+			Error:  &msg,
+			Data:   nil,
+		}
+		c.JSON(http.StatusBadRequest, res)
+		return
+	}
+
+	// Execute service.
+	article, err := h.service.CreateArticle(c.Request.Context(), &articleReq)
+	if err != nil {
+		var code int
+		var msg string
+		switch {
+		case errors.Is(err, errs.ErrAuthorIdNotFound):
+			code = http.StatusBadRequest
+			msg = err.Error()
+		default:
+			code = http.StatusInternalServerError
+			msg = "Failed to create article"
+		}
+		res := models.Response[error]{
+			Code:   code,
+			Status: "error",
+			Error:  &msg,
+			Data:   nil,
+		}
+		c.JSON(code, res)
+		return
+	}
+
+	res := models.Response[*string]{
+		Code:   http.StatusCreated,
+		Status: "ok",
+		Error:  nil,
+		Data:   article,
+	}
+	c.JSON(http.StatusCreated, res)
 }

@@ -1,9 +1,13 @@
 package repository
 
 import (
+	"articlesvc-kd7/internal/errs"
 	"articlesvc-kd7/internal/models"
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
+	"uuid"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -17,6 +21,32 @@ func NewArticleRepository(db *sqlx.DB) *ArticleRepository {
 	return &ArticleRepository{
 		db: db,
 	}
+}
+
+func (r *ArticleRepository) CreateArticle(ctx context.Context, article *models.ArticleRequest) (*string, error) {
+	var articleId string
+	id := uuid.New()
+	query := `
+        INSERT INTO articles_kd7 (id, author_id, title, body)
+        VALUES ($1, $2, $3, $4) RETURNING id
+    `
+
+	err := r.db.QueryRowxContext(
+		ctx,
+		query,
+		id,
+		article.AuthorId,
+		article.Title,
+		article.Body,
+	).Scan(&articleId)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errs.ErrAuthorIdNotFound
+		}
+		return nil, err
+	}
+
+	return &articleId, nil
 }
 
 func (r *ArticleRepository) GetAllLatestArticles(ctx context.Context) ([]models.Article, error) {
