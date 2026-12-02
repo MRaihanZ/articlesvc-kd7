@@ -18,9 +18,9 @@ func NewArticleService(repository *repository.ArticleRepository) *ArticleService
 }
 
 func (s *ArticleService) GetAllArticles(ctx context.Context, query string, author string) ([]models.Article, error) {
-	if query == "" || author == "" {
+	if query == "" && author == "" {
 		return s.repository.GetAllLatestArticles(ctx)
 	} else {
-		return s.repository.GetFilteredArticles(ctx)
+		return s.repository.GetFilteredArticles(ctx, query, author)
 	}
 }
