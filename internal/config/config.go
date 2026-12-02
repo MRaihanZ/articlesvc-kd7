@@ -1,21 +1,21 @@
 package config
 
 import (
-	"articlesvc-kd7/internal/entities"
+	"articlesvc-kd7/internal/models"
 	"log"
 	"os"
 
 	"github.com/joho/godotenv"
 )
 
-func LoadConfig() *entities.Config {
+func LoadConfig() *models.Config {
 	// load .env file
 	err := godotenv.Load()
 	if err != nil {
 		log.Println("No .env file found, using system environment variables")
 	}
 
-	return &entities.Config{
+	return &models.Config{
 		AppName: os.Getenv("APP_NAME"),
 		AppPort: os.Getenv("APP_PORT"),
 		AppMode: os.Getenv("APP_MODE"),

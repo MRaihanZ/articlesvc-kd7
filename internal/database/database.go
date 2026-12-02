@@ -1,14 +1,14 @@
 package database
 
 import (
-	"articlesvc-kd7/internal/entities"
+	"articlesvc-kd7/internal/models"
 	"fmt"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
 )
 
-func ConnDB(cfg *entities.Config) (*sqlx.DB, error) {
+func ConnDB(cfg *models.Config) (*sqlx.DB, error) {
 	dsn := fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
 		cfg.DBHost,
