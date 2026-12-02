@@ -6,7 +6,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"uuid"
 
 	"github.com/jmoiron/sqlx"
@@ -71,20 +70,16 @@ func (r *ArticleRepository) GetFilteredArticles(ctx context.Context, searchQuery
         SELECT ar.id, au.name AS author_name, ar.title, ar.body, ar.created_at
 		FROM articles_kd7 ar JOIN authors au ON au.id = ar.author_id
 		WHERE `
-	fmt.Println("filter article called")
 
 	if author != "" && searchQuery == "" {
-		fmt.Println("using author")
 		baseQuery += `
 		au.name = $1`
 		args = append(args, author)
 	} else if author == "" && searchQuery != "" {
-		fmt.Println("using query")
 		baseQuery += `
 		ar.search_vector @@ plainto_tsquery('simple', $1)`
 		args = append(args, searchQuery)
 	} else {
-		fmt.Println("using both")
 		baseQuery += `
 		ar.search_vector @@ plainto_tsquery('simple', $1)
 		AND au.name = $2`
@@ -97,15 +92,10 @@ func (r *ArticleRepository) GetFilteredArticles(ctx context.Context, searchQuery
 		LIMIT 10;
 	`
 
-	fmt.Println(baseQuery)
-	fmt.Println(args...)
-
 	err := r.db.SelectContext(ctx, &articles, baseQuery, args...)
 	if err != nil {
-		fmt.Println(err)
 		return nil, err
 	}
-	fmt.Println(articles)
 
 	return articles, nil
 }
