@@ -17,6 +17,6 @@ func RegisterRoutes(
 	articles := v1.Group("/articles")
 	{
 		articles.POST("", articleHandler.CreateArticle)
-		articles.GET("", articleHandler.GetArticle)
+		articles.GET("", articleHandler.GetArticles)
 	}
 }
