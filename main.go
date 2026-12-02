@@ -3,6 +3,9 @@ package main
 import (
 	"articlesvc-kd7/internal/config"
 	"articlesvc-kd7/internal/database"
+	"articlesvc-kd7/internal/handler"
+	"articlesvc-kd7/internal/repository"
+	"articlesvc-kd7/internal/service"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -21,6 +24,15 @@ func main() {
 
 	// Set app mode
 	gin.SetMode(cfg.AppMode)
+
+	// Initialize repositories.
+	articleRepository := repository.NewArticleRepository(db)
+
+	// Initialize services.
+	articleService := service.NewArticleService(articleRepository)
+
+	// Initialize handlers.
+	articleHandler := handler.NewArticleHandler(articleService)
 
 	// Initialize Gin.
 	router := gin.Default()
